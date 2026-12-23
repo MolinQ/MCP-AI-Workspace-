@@ -1,0 +1,115 @@
+{
+  "name": "@mcp-ai/api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "name": "api",
+    "targets": {
+      "prisma-generate": {
+        "cache": true,
+        "inputs": [
+          "{projectRoot}/prisma/schema.prisma"
+        ],
+        "outputs": [
+          "{projectRoot}/src/generated/prisma"
+        ],
+        "command": "prisma generate",
+        "options": {
+          "cwd": "apps/api"
+        }
+      },
+      "prisma-migrate": {
+        "command": "prisma migrate dev",
+        "options": {
+          "cwd": "apps/api"
+        }
+      },
+      "prisma-deploy": {
+        "command": "prisma migrate deploy",
+        "options": {
+          "cwd": "apps/api"
+        }
+      },
+      "prisma-seed": {
+        "dependsOn": [
+          "prisma-generate"
+        ],
+        "command": "prisma db seed",
+        "options": {
+          "cwd": "apps/api"
+        }
+      },
+      "typecheck": {
+        "dependsOn": [
+          "prisma-generate",
+          "^typecheck"
+        ]
+      },
+      "lint": {
+        "dependsOn": [
+          "prisma-generate"
+        ]
+      },
+      "build": {
+        "executor": "@nx/esbuild:esbuild",
+        "dependsOn": [
+          "prisma-generate",
+          "^build"
+        ],
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "defaultConfiguration": "production",
+        "options": {
+          "platform": "node",
+          "outputPath": "apps/api/dist",
+          "format": [
+            "esm"
+          ],
+          "bundle": true,
+          "thirdParty": false,
+          "main": "apps/api/src/main.ts",
+          "tsConfig": "apps/api/tsconfig.app.json",
+          "generatePackageJson": false,
+          "esbuildOptions": {
+            "sourcemap": true,
+            "outExtension": {
+              ".js": ".js"
+            },
+            "banner": {
+              "js": "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+            }
+          }
+        },
+        "configurations": {
+          "development": {},
+          "production": {
+            "esbuildOptions": {
+              "sourcemap": false,
+              "outExtension": {
+                ".js": ".js"
+              },
+              "banner": {
+                "js": "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+              }
+            }
+          }
+        }
+      },
+      "serve": {
+        "continuous": true,
+        "dependsOn": [
+          "prisma-generate"
+        ],
+        "command": "tsx watch src/main.ts",
+        "options": {
+          "cwd": "apps/api"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@mcp-ai/shared": "workspace:*"
+  }
+}

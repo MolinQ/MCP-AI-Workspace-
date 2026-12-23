@@ -1,0 +1,42 @@
+{
+  "name": "@mcp-ai/demo-mcp",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "name": "demo-mcp",
+    "targets": {
+      "build": {
+        "executor": "@nx/esbuild:esbuild",
+        "outputs": ["{options.outputPath}"],
+        "defaultConfiguration": "production",
+        "options": {
+          "platform": "node",
+          "outputPath": "apps/demo-mcp/dist",
+          "format": ["esm"],
+          "bundle": true,
+          "thirdParty": true,
+          "main": "apps/demo-mcp/src/main.ts",
+          "tsConfig": "apps/demo-mcp/tsconfig.app.json",
+          "generatePackageJson": false,
+          "esbuildOptions": {
+            "sourcemap": false,
+            "outExtension": { ".js": ".js" },
+            "banner": {
+              "js": "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+            }
+          }
+        },
+        "configurations": {
+          "development": {},
+          "production": {}
+        }
+      },
+      "serve": {
+        "continuous": true,
+        "command": "tsx watch src/main.ts",
+        "options": { "cwd": "apps/demo-mcp" }
+      }
+    }
+  }
+}

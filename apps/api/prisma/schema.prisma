@@ -1,0 +1,179 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String           @id @default(uuid())
+  email           String           @unique
+  name            String
+  passwordHash    String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  refreshTokens   RefreshToken[]
+  workspaces      Workspace[]
+  servers         McpServer[]
+  toolPermissions ToolPermission[]
+  conversations   Conversation[]
+  runs            Run[]
+  executions      ToolExecution[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid())
+  tokenHash  String    @unique
+  familyId   String
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model Workspace {
+  id            String         @id @default(uuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  layout        Json           @default("{}")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  conversations Conversation[]
+
+  @@index([userId])
+  @@map("workspaces")
+}
+
+model McpServer {
+  id          String           @id @default(uuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  transport   String
+  command     String?
+  args        String[]         @default([])
+  env         Json             @default("{}")
+  url         String?
+  headers     Json             @default("{}")
+  enabled     Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  permissions ToolPermission[]
+  executions  ToolExecution[]
+
+  @@unique([userId, name])
+  @@map("mcp_servers")
+}
+
+model ToolPermission {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serverId  String
+  server    McpServer @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  toolName  String
+  policy    String
+  updatedAt DateTime  @updatedAt
+
+  @@unique([serverId, toolName])
+  @@index([userId])
+  @@map("tool_permissions")
+}
+
+model Conversation {
+  id          String          @id @default(uuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaceId String
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title       String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  messages    Message[]
+  runs        Run[]
+  executions  ToolExecution[]
+
+  @@index([workspaceId, updatedAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  seq            Int          @default(autoincrement())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  runId          String?
+  run            Run?         @relation(fields: [runId], references: [id], onDelete: SetNull)
+  role           String
+  content        String       @default("")
+  toolCalls      Json?
+  toolCallId     String?
+  status         String       @default("complete")
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, seq])
+  @@map("messages")
+}
+
+model Run {
+  id             String          @id @default(uuid())
+  conversationId String
+  conversation   Conversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status         String
+  model          String
+  error          String?
+  startedAt      DateTime        @default(now())
+  finishedAt     DateTime?
+  messages       Message[]
+  executions     ToolExecution[]
+
+  @@index([conversationId, startedAt])
+  @@map("runs")
+}
+
+model ToolExecution {
+  id             String        @id @default(uuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serverId       String?
+  server         McpServer?    @relation(fields: [serverId], references: [id], onDelete: SetNull)
+  serverName     String
+  toolName       String
+  arguments      Json          @default("{}")
+  status         String
+  source         String
+  runId          String?
+  run            Run?          @relation(fields: [runId], references: [id], onDelete: Cascade)
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  toolCallId     String?
+  result         Json?
+  error          String?
+  attempt        Int           @default(1)
+  retryOfId      String?
+  approval       String?
+  decidedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  durationMs     Int?
+
+  @@index([userId, createdAt])
+  @@index([conversationId])
+  @@index([runId])
+  @@map("tool_executions")
+}

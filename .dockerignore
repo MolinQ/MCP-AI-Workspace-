@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.env
+**/test-output
+**/src/generated
+.nx
+.git
+.vscode
+.claude
+.agents
+sandbox

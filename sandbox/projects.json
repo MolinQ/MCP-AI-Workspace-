@@ -1,0 +1,5 @@
+[
+  { "id": "p-1", "name": "MCP AI Workspace", "owner": "Alice", "status": "active", "budget": 12000 },
+  { "id": "p-2", "name": "Docs portal", "owner": "Bob", "status": "paused", "budget": 4500 },
+  { "id": "p-3", "name": "Mobile client", "owner": "Carol", "status": "planned", "budget": 8000 }
+]

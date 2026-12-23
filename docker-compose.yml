@@ -1,0 +1,84 @@
+name: mcp-ai-workspace
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mcp
+      POSTGRES_PASSWORD: mcp
+      POSTGRES_DB: mcp_workspace
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U mcp -d mcp_workspace']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  demo-mcp:
+    build:
+      context: .
+      dockerfile: apps/demo-mcp/Dockerfile
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:4100/health || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    profiles: ['app']
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      demo-mcp:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      WEB_ORIGIN: http://localhost:8080
+      DATABASE_URL: postgresql://mcp:mcp@postgres:5432/mcp_workspace_app?schema=public
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-docker-dev-secret-change-me-please-32chars}
+      COOKIE_SECURE: 'false'
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-qwen2.5:7b}
+      CLOUD_LLM_NAME: ${CLOUD_LLM_NAME:-OpenRouter}
+      CLOUD_LLM_BASE_URL: ${CLOUD_LLM_BASE_URL:-https://openrouter.ai/api/v1}
+      CLOUD_LLM_API_KEY: ${CLOUD_LLM_API_KEY:-}
+      CLOUD_LLM_MODELS: ${CLOUD_LLM_MODELS:-openai/gpt-6.2-sol,anthropic/claude-sonnet-5.6,google/gemini-helium,z-ai/glm-5.3:free}
+      DEMO_MCP_URL: http://demo-mcp:4100/mcp
+      MCP_SANDBOX_DIR: /sandbox
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - ./sandbox:/sandbox
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/api/health || exit 1']
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    profiles: ['app']
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '8080:80'
+    profiles: ['app']
+
+volumes:
+  postgres-data:

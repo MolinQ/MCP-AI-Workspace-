@@ -1,0 +1,238 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+}
+
+@theme {
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas,
+    monospace;
+
+  --color-background: light-dark(oklch(0.985 0.002 270), oklch(0.165 0.008 270));
+  --color-surface: light-dark(oklch(1 0 0), oklch(0.205 0.01 270));
+  --color-surface-muted: light-dark(oklch(0.965 0.004 270), oklch(0.245 0.012 270));
+  --color-surface-hover: light-dark(oklch(0.94 0.006 270), oklch(0.28 0.014 270));
+  --color-border: light-dark(oklch(0.9 0.006 270), oklch(0.3 0.014 270));
+  --color-border-strong: light-dark(oklch(0.82 0.01 270), oklch(0.4 0.016 270));
+  --color-foreground: light-dark(oklch(0.21 0.015 270), oklch(0.95 0.005 270));
+  --color-muted-foreground: light-dark(oklch(0.48 0.015 270), oklch(0.7 0.012 270));
+
+  --color-primary: light-dark(oklch(0.52 0.2 275), oklch(0.7 0.16 275));
+  --color-primary-hover: light-dark(oklch(0.46 0.2 275), oklch(0.76 0.14 275));
+  --color-primary-foreground: light-dark(oklch(0.99 0 0), oklch(0.18 0.03 275));
+  --color-ring: light-dark(oklch(0.52 0.2 275 / 0.45), oklch(0.7 0.16 275 / 0.5));
+
+  --color-danger: light-dark(oklch(0.55 0.21 25), oklch(0.7 0.18 25));
+  --color-danger-soft: light-dark(oklch(0.96 0.03 25), oklch(0.28 0.06 25));
+  --color-success: light-dark(oklch(0.55 0.15 150), oklch(0.75 0.15 150));
+  --color-success-soft: light-dark(oklch(0.96 0.04 150), oklch(0.27 0.05 150));
+  --color-warning: light-dark(oklch(0.62 0.15 75), oklch(0.8 0.14 80));
+  --color-warning-soft: light-dark(oklch(0.97 0.04 85), oklch(0.29 0.05 80));
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: oklch(0 0 0 / 0.5);
+  }
+}
+
+@layer components {
+  .markdown {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+
+    & > * + * {
+      margin-top: 0.65em;
+    }
+
+    & h1,
+    & h2,
+    & h3,
+    & h4 {
+      font-weight: 600;
+      line-height: 1.3;
+      margin-top: 1.1em;
+    }
+
+    & h1 {
+      font-size: 1.25rem;
+    }
+
+    & h2 {
+      font-size: 1.1rem;
+    }
+
+    & h3 {
+      font-size: 1rem;
+    }
+
+    & > :first-child {
+      margin-top: 0;
+    }
+
+    & ul,
+    & ol {
+      padding-left: 1.4em;
+    }
+
+    & ul {
+      list-style: disc;
+    }
+
+    & ol {
+      list-style: decimal;
+    }
+
+    & li + li {
+      margin-top: 0.2em;
+    }
+
+    & a {
+      color: var(--color-primary);
+      text-decoration: underline;
+    }
+
+    & blockquote {
+      border-left: 3px solid var(--color-border-strong);
+      padding-left: 0.8em;
+      color: var(--color-muted-foreground);
+    }
+
+    & :not(pre) > code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      padding: 0.1em 0.35em;
+      border-radius: 0.3rem;
+      background: var(--color-surface-muted);
+    }
+
+    & pre {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      padding: 0.8em 1em;
+      border-radius: 0.5rem;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface-muted);
+      overflow-x: auto;
+    }
+
+    & table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      display: block;
+      overflow-x: auto;
+    }
+
+    & th,
+    & td {
+      border: 1px solid var(--color-border);
+      padding: 0.35em 0.6em;
+      text-align: left;
+    }
+
+    & th {
+      background: var(--color-surface-muted);
+      font-weight: 600;
+    }
+
+    & hr {
+      border-color: var(--color-border);
+    }
+  }
+
+  .streaming-cursor > :last-child::after {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-left: 0.15em;
+    vertical-align: text-bottom;
+    background: var(--color-primary);
+    animation: cursor-blink 1s steps(2, start) infinite;
+  }
+
+  .hljs-keyword,
+  .hljs-built_in,
+  .hljs-selector-tag {
+    color: light-dark(oklch(0.5 0.2 300), oklch(0.75 0.14 300));
+  }
+
+  .hljs-string,
+  .hljs-attr,
+  .hljs-template-variable {
+    color: light-dark(oklch(0.5 0.13 150), oklch(0.78 0.13 150));
+  }
+
+  .hljs-number,
+  .hljs-literal {
+    color: light-dark(oklch(0.55 0.15 50), oklch(0.8 0.13 60));
+  }
+
+  .hljs-comment,
+  .hljs-quote {
+    color: var(--color-muted-foreground);
+    font-style: italic;
+  }
+
+  .hljs-title,
+  .hljs-function,
+  .hljs-title.function_ {
+    color: light-dark(oklch(0.5 0.17 250), oklch(0.76 0.12 245));
+  }
+
+  .hljs-type,
+  .hljs-class {
+    color: light-dark(oklch(0.55 0.14 200), oklch(0.78 0.11 200));
+  }
+}
+
+@keyframes cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streaming-cursor > :last-child::after {
+    animation: none;
+  }
+}

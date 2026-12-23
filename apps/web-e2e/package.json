@@ -1,0 +1,20 @@
+{
+  "name": "@mcp-ai/web-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "name": "web-e2e",
+    "implicitDependencies": ["web", "api", "demo-mcp"],
+    "targets": {
+      "e2e": {
+        "command": "playwright test --project=ui",
+        "options": { "cwd": "apps/web-e2e" }
+      },
+      "e2e-llm": {
+        "command": "playwright test --project=llm",
+        "options": { "cwd": "apps/web-e2e" }
+      }
+    }
+  }
+}
